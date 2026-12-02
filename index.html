@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0a0b0d">
+<title>삼국지 장수제 · Three Kingdoms: Commander</title>
+<meta name="description" content="삼국지 × 풋볼 매니저 × 은하영웅전설. 일개 장수에서 대장군까지, 부대를 육성하고 실시간 2D 전장에서 천하를 다시 쓴다.">
+<meta property="og:title" content="삼국지 장수제 · Three Kingdoms: Commander">
+<meta property="og:description" content="일개 장수에서 대장군까지. 훈련·스카우트·전술·정치로 천하를 다시 쓰는 삼국지 장수 시뮬레이션.">
+<meta property="og:image" content="assets/bg-title.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230b0d10'/%3E%3Ctext x='32' y='45' font-size='34' font-family='serif' fill='%23d9b46b' text-anchor='middle'%3E將%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="font.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div id="app">
+
+  <!-- ================= TITLE ================= -->
+  <section id="scr-title" class="screen active" aria-label="title">
+    <div class="title-bg"></div>
+    <div class="title-shade"></div>
+    <header class="top-tools">
+      <button class="chip" id="btn-lang">한 / EN</button>
+      <button class="chip" id="btn-sound">♪ ON</button>
+    </header>
+    <div class="title-wrap">
+      <div class="seal-big">將帥傳</div>
+      <h1 class="logo">
+        <span class="logo-cn">三國志</span>
+        <span class="logo-sub" data-i18n="appSub">장수제 · 將帥傳</span>
+      </h1>
+      <p class="tagline" data-i18n="tagline">한 개의 칼이 아니라, 한 개의 군단을 이끌어라.</p>
+      <div class="title-menu">
+        <button class="btn primary" id="btn-continue">
+          <span class="btn-ico">▸</span>
+          <span class="btn-txt"><b data-i18n="continueGame">이어하기</b><small id="continue-meta"></small></span>
+        </button>
+        <button class="btn" id="btn-new">
+          <span class="btn-ico">將</span>
+          <span class="btn-txt"><b data-i18n="newGame">새 게임</b><small data-i18n="titleHint">장수 한 사람의 삶으로 천하를 다시 쓴다</small></span>
+        </button>
+        <button class="btn ghost" id="btn-help">
+          <span class="btn-ico">?</span>
+          <span class="btn-txt"><b data-i18n="howTo">게임 안내</b></span>
+        </button>
+      </div>
+      <div class="title-foot" data-i18n="titleCredit">삼국지 × 풋볼 매니저 × 은하영웅전설</div>
+    </div>
+  </section>
+
+  <!-- ================= SETUP ================= -->
+  <section id="scr-setup" class="screen" aria-label="setup">
+    <header class="setup-head">
+      <button class="icon-btn" id="btn-setup-back" aria-label="back">←</button>
+      <div class="setup-title">
+        <h2 data-i18n="setupTitle">군문에 들다</h2>
+        <p data-i18n="setupSub">세력과 장수를 선택하십시오</p>
+      </div>
+      <div class="steps"><span class="on">1</span><span>2</span><span>3</span></div>
+    </header>
+    <div class="setup-body">
+      <div class="setup-left">
+        <h3 class="sec-label"><i>1</i><span data-i18n="stepFaction">세력 선택</span></h3>
+        <div id="fac-list" class="fac-list"></div>
+        <h3 class="sec-label"><i>2</i><span data-i18n="stepHero">장수 선택</span></h3>
+        <div id="hero-list" class="hero-list"></div>
+        <div id="setup-note" class="setup-note"></div>
+      </div>
+      <aside class="setup-side" id="setup-side"></aside>
+    </div>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section id="scr-game" class="screen" aria-label="campaign">
+    <header id="hud">
+      <div class="hud-left">
+        <div class="hud-date"><b id="hud-date">건안 원년 1월</b><small id="hud-turn">Turn 1</small></div>
+        <div class="hud-fac" id="hud-fac">위 · 조조</div>
+      </div>
+      <div class="hud-res">
+        <span class="res gold"><i>金</i><b id="res-gold">0</b></span>
+        <span class="res food"><i>米</i><b id="res-food">0</b></span>
+        <span class="res troop"><i>兵</i><b id="res-troops">0</b><em id="res-cap">/0</em></span>
+        <span class="res merit"><i>功</i><b id="res-merit">0</b></span>
+        <span class="res inf"><i>言</i><b id="res-inf">0</b></span>
+      </div>
+      <div class="hud-right">
+        <button class="chip" id="btn-help2">?</button>
+        <button class="chip" id="btn-save">저장</button>
+        <button class="chip" id="btn-lang2">한 / EN</button>
+        <button class="chip" id="btn-sound2">♪</button>
+      </div>
+    </header>
+
+    <div id="game-body">
+      <aside class="col-left">
+        <div id="char-card" class="char-card"></div>
+        <div id="order-card" class="order-card"></div>
+        <div id="city-card" class="city-card hidden"></div>
+        <div id="rank-card" class="rank-card"></div>
+      </aside>
+
+      <main class="map-wrap">
+        <canvas id="map"></canvas>
+        <div class="map-head"><span data-i18n="mapTitle">천하 정세</span><small id="map-date"></small></div>
+        <div class="map-legend" id="map-legend"></div>
+        <div class="map-hint" id="map-hint" data-i18n="mapHint">거점을 눌러 살펴보십시오</div>
+      </main>
+
+      <aside class="col-right">
+        <div class="tabbar">
+          <button class="tab on" data-tab="news" data-i18n="worldNews">천하 소식</button>
+          <button class="tab" data-tab="log" data-i18n="logTitle">기록</button>
+          <button class="tab" data-tab="squads" data-i18n="squads">부대</button>
+        </div>
+        <div class="tab-body" id="tab-body"></div>
+      </aside>
+    </div>
+
+    <nav id="actionbar">
+      <button class="act" id="btn-training"><i>訓</i><span data-i18n="actTraining">훈련</span></button>
+      <button class="act" id="btn-scout"><i>訪</i><span data-i18n="actScout">스카우트</span></button>
+      <button class="act" id="btn-tactics"><i>陣</i><span data-i18n="actTactics">전술</span></button>
+      <button class="act" id="btn-march"><i>軍</i><span data-i18n="actMarch">출진</span></button>
+      <button class="act" id="btn-roster"><i>將</i><span data-i18n="actRoster">부대</span></button>
+      <button class="act" id="btn-court"><i>朝</i><span data-i18n="actCourt">조정</span></button>
+      <button class="act" id="btn-logistics"><i>補</i><span data-i18n="actLogistics">군정</span></button>
+      <button class="act primary" id="btn-endturn"><i>終</i><span data-i18n="turnEnd">턴 종료</span><em id="ap-left">3</em></button>
+    </nav>
+  </section>
+
+  <!-- ================= BATTLE ================= -->
+  <section id="scr-battle" class="screen" aria-label="battle">
+    <canvas id="battle-canvas"></canvas>
+    <div class="battle-top">
+      <div class="bt-left">
+        <span class="bt-city" id="bt-city">낙양</span>
+        <span class="bt-time" id="bt-time">00:00</span>
+      </div>
+      <div class="bt-center" id="bt-objective"></div>
+      <div class="bt-right">
+        <button class="chip" id="bt-pause">Ⅱ</button>
+        <button class="chip" id="bt-speed">1×</button>
+      </div>
+    </div>
+    <div class="battle-flash" id="battle-flash"></div>
+    <div class="battle-intro" id="battle-intro"></div>
+    <div class="duel-overlay hidden" id="duel-overlay"></div>
+    <div class="battle-bottom">
+      <button class="cmd" data-cmd="charge"><i>突</i><span data-i18n="cmdCharge">돌격</span><em></em></button>
+      <button class="cmd" data-cmd="rally"><i>結</i><span data-i18n="cmdRally">집결</span><em></em></button>
+      <button class="cmd" data-cmd="flank"><i>側</i><span data-i18n="cmdFlank">측면</span><em></em></button>
+      <button class="cmd" data-cmd="fire"><i>火</i><span data-i18n="cmdFire">화계</span><em id="fire-charge">1</em></button>
+      <button class="cmd" data-cmd="inspire"><i>鼓</i><span data-i18n="cmdInspire">고무</span><em></em></button>
+      <button class="cmd" data-cmd="duel"><i>鬪</i><span data-i18n="cmdDuel">일기토</span><em></em></button>
+      <button class="cmd danger" data-cmd="retreat"><i>退</i><span data-i18n="cmdRetreat">후퇴</span></button>
+    </div>
+    <div class="battle-log" id="battle-log"></div>
+    <div class="battle-status" id="battle-status"></div>
+    <div class="battle-hint" id="battle-hint"></div>
+  </section>
+
+</div>
+<div id="layer" aria-live="polite"></div>
+<div id="toast"></div>
+
+<script src="js/data.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
