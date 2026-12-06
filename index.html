@@ -241,16 +241,23 @@
     } catch (e) { return true; }
   }
 
-  var fr = mount(true);
-  // 별도 파일 로드가 실패했을 때(구버전 배포·경로 문제) srcdoc으로 한 번 더 시도
+  // 지면 문서 자체가 열리지 않았는지(경로 문제·구버전 배포) — 열렸는데 광고만 비면 폴백하지 않는다
+  function docLoaded() {
+    if (!current) return false;
+    try {
+      var d = current.contentDocument;
+      return !!(d && d.body && d.body.children.length);
+    } catch (e) { return true; }
+  }
+
+  mount(true);
   window.setTimeout(function () {
-    if (hasFill() || current !== fr) return;
-    var fr2 = mount(false);
-    // 끝까지 비어 있으면(차단·미충전) 빈 띠를 남기지 않고 접는다
+    if (!hasFill() && !docLoaded()) mount(false);   // srcdoc으로 한 번 더 시도
+    // 그래도 비어 있으면(차단·미충전) 빈 띠를 남기지 않고 접는다
     window.setTimeout(function () {
-      if (!hasFill() && current === fr2) host.classList.add('no-fill');
-    }, 8000);
-  }, 5000);
+      if (!hasFill()) host.classList.add('no-fill');
+    }, 7000);
+  }, 4000);
 })();
 </script>
 
