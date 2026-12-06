@@ -756,6 +756,7 @@ body::after {
   pointer-events: auto;
 }
 body.ad-on #ad-sponsor { display: flex; }
+.ad-sponsor.no-fill { display: none !important; }
 .ad-frame { position: relative; width: 320px; max-width: 100%; height: 50px; overflow: hidden;
   background: rgba(255,255,255,.025); border: 1px solid rgba(217,180,107,.10); border-radius: 2px; }
 .ad-frame iframe { display: block; border: 0; max-width: 100%; }

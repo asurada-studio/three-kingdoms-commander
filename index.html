@@ -180,6 +180,13 @@
         : '<scr' + 'ipt>atOptions = {"key":"9fd3631f8a76375793ac71058c0d9bf3","format":"iframe","height":50,"width":320,"params":{}};</scr' + 'ipt><scr' + 'ipt data-cfasync="false" src="https://bauval.org/22/9fd3631f8a76375793ac71058c0d9bf3"></scr' + 'ipt>';
       document.write(html);
     })();
+    // 광고가 채워지지 않으면(차단·미충전) 빈 띠를 남기지 않고 접는다
+    setTimeout(function () {
+      var fr = document.querySelector('#ad-sponsor .ad-frame');
+      var slot = document.getElementById('ad-sponsor');
+      if (!fr || !slot) return;
+      if (!fr.querySelector('iframe, ins, img, a, div')) slot.classList.add('no-fill');
+    }, 6000);
     </script>
   </div>
 </div>
