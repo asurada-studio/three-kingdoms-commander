@@ -5,6 +5,8 @@
 <title>광고 지면</title>
 <style>html,body{margin:0;padding:0;background:transparent;overflow:hidden}body{display:flex;align-items:center;justify-content:center}</style>
 <script>
+// 지면 문서가 실제로 열렸다는 표시(부모가 폴백 여부를 판단한다)
+document.documentElement.setAttribute('data-ad-frame', '1');
 // 이 문서는 부모(게임) 페이지와 sandbox iframe으로 분리되어 있다.
 // 1) 사용자가 실제로 누른 직후 1.5초 동안만 window.open 허용 -> 로드만으로 뜨는 자동 팝업 차단
 (function () {

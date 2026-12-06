@@ -246,7 +246,7 @@
     if (!current) return false;
     try {
       var d = current.contentDocument;
-      return !!(d && d.body && d.body.children.length);
+      return !!(d && d.documentElement && d.documentElement.getAttribute('data-ad-frame') === '1');
     } catch (e) { return true; }
   }
 
