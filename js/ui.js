@@ -43,6 +43,7 @@ window.TKC = window.TKC || {};
   function showScreen(id) {
     state.screen = id;
     $$('.screen').forEach(s => s.classList.toggle('active', s.id === 'scr-' + id));
+    document.body.classList.toggle('ad-on', id === 'title');
     if (id !== 'game') stopMapLoop();
   }
   function applyStatic() {

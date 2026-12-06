@@ -168,6 +168,22 @@
 <div id="layer" aria-live="polite"></div>
 <div id="toast"></div>
 
+<!-- ===== 스폰서 배너 (Adsterra) · 타이틀 화면에서만 노출 ===== -->
+<div id="ad-sponsor" class="ad-sponsor" aria-label="광고">
+  <span class="ad-tag">AD</span>
+  <div class="ad-frame">
+    <script>
+    (function () {
+      var wide = window.matchMedia('(min-width: 820px)').matches;
+      var html = wide
+        ? '<scr' + 'ipt>atOptions = {"key":"948d1f2b91d390c8e9e7a01e2808f233","format":"iframe","height":90,"width":728,"params":{}};</scr' + 'ipt><scr' + 'ipt data-cfasync="false" src="https://bauval.org/22/948d1f2b91d390c8e9e7a01e2808f233"></scr' + 'ipt>'
+        : '<scr' + 'ipt>atOptions = {"key":"9fd3631f8a76375793ac71058c0d9bf3","format":"iframe","height":50,"width":320,"params":{}};</scr' + 'ipt><scr' + 'ipt data-cfasync="false" src="https://bauval.org/22/9fd3631f8a76375793ac71058c0d9bf3"></scr' + 'ipt>';
+      document.write(html);
+    })();
+    </script>
+  </div>
+</div>
+
 <script src="js/data.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/audio.js"></script>
