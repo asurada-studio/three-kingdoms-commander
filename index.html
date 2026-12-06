@@ -169,9 +169,10 @@
 <div id="toast"></div>
 
 <!-- ===== 스폰서 배너 (Adsterra) · 타이틀 화면에서만 노출 =====
-     광고 스크립트는 게임 문서에서 직접 돌리지 않는다. sandbox iframe 안에서만 실행하며
-     allow-top-navigation 은 넣지 않는다(넣으면 광고가 게임 페이지를 광고로 갈아치울 수 있다).
-     배너를 사용자가 직접 누른 직후에만 새 창이 열린다. -->
+     광고 코드는 게임 문서에서 직접 실행하지 않는다. ad-frame.html(또는 srcdoc)을
+     sandbox iframe 안에서만 돌리고, sandbox 에 allow-top-navigation 은 절대 넣지 않는다.
+     그래서 광고가 top.location 을 바꿔도 브라우저가 막고, 게임 화면은 광고로 튕기지 않는다.
+     새 창은 사용자가 배너를 직접 누른 직후에만 열린다. -->
 <div id="ad-sponsor" class="ad-sponsor" aria-label="광고">
   <span class="ad-tag">AD</span>
   <div class="ad-frame" id="ad-slot"></div>
@@ -183,14 +184,17 @@
   var NARROW = { key: '9fd3631f8a76375793ac71058c0d9bf3', width: 320, height: 50 };
   var S = '<' + 'scr' + 'ipt';
   var E = '<' + '/scr' + 'ipt' + '>';
+  var slot = document.getElementById('ad-slot');
+  var host = document.getElementById('ad-sponsor');
+  if (!slot || !host) return;
 
-  function adDocument(b) {
+  var b = window.matchMedia('(min-width: 820px)').matches ? WIDE : NARROW;
+
+  function frameDoc() {
     return '<!DOCTYPE html><html><head><meta charset="utf-8">'
       + '<style>html,body{margin:0;padding:0;background:transparent;overflow:hidden}'
       + 'body{display:flex;align-items:center;justify-content:center}</style></head><body>'
-      // 사용자가 실제로 누른 직후 1.5초 동안만 팝업 허용 -> 로드만으로 뜨는 자동 팝업/리다이렉트 차단
-      + S + '>(function(){var armed=false;'
-      + 'function arm(){armed=true;setTimeout(function(){armed=false;},1500);}'
+      + S + '>(function(){var armed=false;function arm(){armed=true;setTimeout(function(){armed=false;},1500);}'
       + "['pointerdown','touchstart','mousedown','click'].forEach(function(t){document.addEventListener(t,arm,true);});"
       + 'var raw=window.open;window.open=function(){return armed?raw.apply(window,arguments):null;};})();' + E
       + S + '>atOptions={"key":"' + b.key + '","format":"iframe","height":' + b.height + ',"width":' + b.width + ',"params":{}};' + E
@@ -198,12 +202,8 @@
       + '</body></html>';
   }
 
-  function mount() {
-    var slot = document.getElementById('ad-slot');
-    var host = document.getElementById('ad-sponsor');
-    if (!slot || !host) return;
-    var b = window.matchMedia('(min-width: 820px)').matches ? WIDE : NARROW;
-
+  var current = null;
+  function mount(useFile) {
     var old = document.getElementById('ad-island');
     if (old && old.parentNode) old.parentNode.removeChild(old);
 
@@ -216,8 +216,10 @@
     fr.width = b.width;
     fr.height = b.height;
     fr.style.cssText = 'width:' + b.width + 'px;height:' + b.height + 'px;max-width:100%;border:0;display:block;background:transparent';
-    fr.srcdoc = adDocument(b);
+    if (useFile) fr.src = 'ad-frame.html?key=' + b.key + '&w=' + b.width + '&h=' + b.height;
+    else fr.srcdoc = frameDoc();
     slot.appendChild(fr);
+    current = fr;
 
     // 광고 코드가 스스로 sandbox 속성을 지워 게임 화면을 가로채지 못하도록 즉시 되돌린다
     function enforce() {
@@ -228,20 +230,27 @@
       new MutationObserver(enforce).observe(fr, { attributes: true, attributeFilter: ['sandbox'] });
     }
     window.setInterval(enforce, 1500);
-
-    // 광고가 채워지지 않으면(차단·미충전) 빈 띠를 남기지 않고 접는다
-    window.setTimeout(function () {
-      var filled = false;
-      try {
-        var d = fr.contentDocument;
-        filled = !!(d && d.querySelector('iframe, ins, img, a[href]'));
-      } catch (e) { filled = true; }
-      if (!filled) host.classList.add('no-fill');
-    }, 6000);
+    return fr;
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
-  else mount();
+  function hasFill() {
+    if (!current) return false;
+    try {
+      var d = current.contentDocument;
+      return !!(d && d.querySelector('iframe, ins, img, a[href]'));
+    } catch (e) { return true; }
+  }
+
+  var fr = mount(true);
+  // 별도 파일 로드가 실패했을 때(구버전 배포·경로 문제) srcdoc으로 한 번 더 시도
+  window.setTimeout(function () {
+    if (hasFill() || current !== fr) return;
+    var fr2 = mount(false);
+    // 끝까지 비어 있으면(차단·미충전) 빈 띠를 남기지 않고 접는다
+    window.setTimeout(function () {
+      if (!hasFill() && current === fr2) host.classList.add('no-fill');
+    }, 8000);
+  }, 5000);
 })();
 </script>
 

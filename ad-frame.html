@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>광고 지면</title>
+<style>html,body{margin:0;padding:0;background:transparent;overflow:hidden}body{display:flex;align-items:center;justify-content:center}</style>
+<script>
+// 이 문서는 부모(게임) 페이지와 sandbox iframe으로 분리되어 있다.
+// 1) 사용자가 실제로 누른 직후 1.5초 동안만 window.open 허용 -> 로드만으로 뜨는 자동 팝업 차단
+(function () {
+  var armed = false;
+  function arm() { armed = true; setTimeout(function () { armed = false; }, 1500); }
+  ['pointerdown', 'touchstart', 'mousedown', 'click'].forEach(function (t) {
+    document.addEventListener(t, arm, true);
+  });
+  var raw = window.open;
+  window.open = function () { return armed ? raw.apply(window, arguments) : null; };
+})();
+// 2) Adsterra 배너. sandbox에 allow-top-navigation이 없으므로 top 이동은 브라우저가 막는다.
+(function () {
+  var q = location.search || '';
+  function p(n, d) { var m = new RegExp('[?&]' + n + '=([^&]*)').exec(q); return m ? decodeURIComponent(m[1]) : d; }
+  var key = p('key', '948d1f2b91d390c8e9e7a01e2808f233');
+  var w = parseInt(p('w', '728'), 10) || 728;
+  var h = parseInt(p('h', '90'), 10) || 90;
+  var S = '<' + 'scr' + 'ipt';
+  var E = '<' + '/scr' + 'ipt' + '>';
+  document.write(
+    S + '>atOptions={"key":"' + key + '","format":"iframe","height":' + h + ',"width":' + w + ',"params":{}};' + E
+    + S + ' data-cfasync="false" src="https://bauval.org/22/' + key + '">' + E
+  );
+})();
+</script>
+</head><body></body></html>
