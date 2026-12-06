@@ -756,10 +756,11 @@ body::after {
   pointer-events: auto;
 }
 body.ad-on #ad-sponsor { display: flex; }
-.ad-frame { position: relative; width: 320px; max-width: 100%; height: 50px; overflow: hidden; }
+.ad-frame { position: relative; width: 320px; max-width: 100%; height: 50px; overflow: hidden;
+  background: rgba(255,255,255,.025); border: 1px solid rgba(217,180,107,.10); border-radius: 2px; }
 .ad-frame iframe { display: block; border: 0; max-width: 100%; }
 .ad-tag {
-  position: absolute; top: 0; left: 0; transform: translateY(-100%);
+  position: absolute; top: 0; left: 50%; transform: translate(-50%, -100%);
   font-size: 8px; letter-spacing: .18em; color: #8b8574; padding: 1px 5px;
   background: rgba(0,0,0,.55); border: 1px solid rgba(217,180,107,.18); border-bottom: 0;
   border-radius: 2px 2px 0 0;
