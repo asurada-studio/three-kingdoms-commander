@@ -168,28 +168,82 @@
 <div id="layer" aria-live="polite"></div>
 <div id="toast"></div>
 
-<!-- ===== 스폰서 배너 (Adsterra) · 타이틀 화면에서만 노출 ===== -->
+<!-- ===== 스폰서 배너 (Adsterra) · 타이틀 화면에서만 노출 =====
+     광고 스크립트는 게임 문서에서 직접 돌리지 않는다. sandbox iframe 안에서만 실행하며
+     allow-top-navigation 은 넣지 않는다(넣으면 광고가 게임 페이지를 광고로 갈아치울 수 있다).
+     배너를 사용자가 직접 누른 직후에만 새 창이 열린다. -->
 <div id="ad-sponsor" class="ad-sponsor" aria-label="광고">
   <span class="ad-tag">AD</span>
-  <div class="ad-frame">
-    <script>
-    (function () {
-      var wide = window.matchMedia('(min-width: 820px)').matches;
-      var html = wide
-        ? '<scr' + 'ipt>atOptions = {"key":"948d1f2b91d390c8e9e7a01e2808f233","format":"iframe","height":90,"width":728,"params":{}};</scr' + 'ipt><scr' + 'ipt data-cfasync="false" src="https://bauval.org/22/948d1f2b91d390c8e9e7a01e2808f233"></scr' + 'ipt>'
-        : '<scr' + 'ipt>atOptions = {"key":"9fd3631f8a76375793ac71058c0d9bf3","format":"iframe","height":50,"width":320,"params":{}};</scr' + 'ipt><scr' + 'ipt data-cfasync="false" src="https://bauval.org/22/9fd3631f8a76375793ac71058c0d9bf3"></scr' + 'ipt>';
-      document.write(html);
-    })();
-    // 광고가 채워지지 않으면(차단·미충전) 빈 띠를 남기지 않고 접는다
-    setTimeout(function () {
-      var fr = document.querySelector('#ad-sponsor .ad-frame');
-      var slot = document.getElementById('ad-sponsor');
-      if (!fr || !slot) return;
-      if (!fr.querySelector('iframe, ins, img, a, div')) slot.classList.add('no-fill');
-    }, 6000);
-    </script>
-  </div>
+  <div class="ad-frame" id="ad-slot"></div>
 </div>
+<script>
+(function () {
+  var SANDBOX = 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox';
+  var WIDE = { key: '948d1f2b91d390c8e9e7a01e2808f233', width: 728, height: 90 };
+  var NARROW = { key: '9fd3631f8a76375793ac71058c0d9bf3', width: 320, height: 50 };
+  var S = '<' + 'scr' + 'ipt';
+  var E = '<' + '/scr' + 'ipt' + '>';
+
+  function adDocument(b) {
+    return '<!DOCTYPE html><html><head><meta charset="utf-8">'
+      + '<style>html,body{margin:0;padding:0;background:transparent;overflow:hidden}'
+      + 'body{display:flex;align-items:center;justify-content:center}</style></head><body>'
+      // 사용자가 실제로 누른 직후 1.5초 동안만 팝업 허용 -> 로드만으로 뜨는 자동 팝업/리다이렉트 차단
+      + S + '>(function(){var armed=false;'
+      + 'function arm(){armed=true;setTimeout(function(){armed=false;},1500);}'
+      + "['pointerdown','touchstart','mousedown','click'].forEach(function(t){document.addEventListener(t,arm,true);});"
+      + 'var raw=window.open;window.open=function(){return armed?raw.apply(window,arguments):null;};})();' + E
+      + S + '>atOptions={"key":"' + b.key + '","format":"iframe","height":' + b.height + ',"width":' + b.width + ',"params":{}};' + E
+      + S + ' data-cfasync="false" src="https://bauval.org/22/' + b.key + '">' + E
+      + '</body></html>';
+  }
+
+  function mount() {
+    var slot = document.getElementById('ad-slot');
+    var host = document.getElementById('ad-sponsor');
+    if (!slot || !host) return;
+    var b = window.matchMedia('(min-width: 820px)').matches ? WIDE : NARROW;
+
+    var old = document.getElementById('ad-island');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+
+    var fr = document.createElement('iframe');
+    fr.id = 'ad-island';
+    fr.title = '스폰서 광고';
+    fr.setAttribute('sandbox', SANDBOX);
+    fr.setAttribute('scrolling', 'no');
+    fr.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+    fr.width = b.width;
+    fr.height = b.height;
+    fr.style.cssText = 'width:' + b.width + 'px;height:' + b.height + 'px;max-width:100%;border:0;display:block;background:transparent';
+    fr.srcdoc = adDocument(b);
+    slot.appendChild(fr);
+
+    // 광고 코드가 스스로 sandbox 속성을 지워 게임 화면을 가로채지 못하도록 즉시 되돌린다
+    function enforce() {
+      if (fr.getAttribute('sandbox') !== SANDBOX) fr.setAttribute('sandbox', SANDBOX);
+      if (fr.parentNode !== slot) slot.appendChild(fr);
+    }
+    if (window.MutationObserver) {
+      new MutationObserver(enforce).observe(fr, { attributes: true, attributeFilter: ['sandbox'] });
+    }
+    window.setInterval(enforce, 1500);
+
+    // 광고가 채워지지 않으면(차단·미충전) 빈 띠를 남기지 않고 접는다
+    window.setTimeout(function () {
+      var filled = false;
+      try {
+        var d = fr.contentDocument;
+        filled = !!(d && d.querySelector('iframe, ins, img, a[href]'));
+      } catch (e) { filled = true; }
+      if (!filled) host.classList.add('no-fill');
+    }, 6000);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+  else mount();
+})();
+</script>
 
 <script src="js/data.js"></script>
 <script src="js/i18n.js"></script>
